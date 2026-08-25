@@ -1,0 +1,32 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: salessavvy-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: salessavvy
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./salessavvy.sql:/docker-entrypoint-initdb.d/salessavvy.sql:ro
+
+  backend:
+    build: .
+    container_name: salessavvy-backend
+    restart: always
+    depends_on:
+      - mysql
+    ports:
+      - "9090:9090"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/salessavvy
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    volumes:
+      - "D:/ProductImages:/app/ProductImages"
+
+volumes:
+  mysql_data:

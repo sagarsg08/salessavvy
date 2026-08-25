@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>SalesSavvy Payment</title>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+</head>
+<body>
+
+<h2>Proceed to Payment</h2>
+
+<button onclick="payNow()">
+    Pay Now
+</button>
+
+<script>
+
+async function payNow() {
+
+    const orderId = prompt("Enter Order ID");
+
+    const response = await fetch("/api/payment/create/" + orderId, {
+        method: "POST"
+    });
+
+    const payment = await response.json();
+
+    var options = {
+
+        key: "rzp_test_LqWBBDbgwot5lh",
+
+        amount: payment.amount * 100,
+
+        currency: "INR",
+
+        name: "SalesSavvy",
+
+        description: "Order Payment",
+
+        order_id: payment.razorpayOrderId,
+
+        handler: function (response) {
+
+            alert("Payment Successful");
+
+            console.log(response);
+
+        },
+
+        theme: {
+            color: "#3399cc"
+        }
+
+    };
+
+    var rzp = new Razorpay(options);
+
+    rzp.open();
+
+}
+
+</script>
+
+</body>
+</html>
